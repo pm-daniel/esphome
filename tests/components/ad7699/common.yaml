@@ -1,0 +1,28 @@
+ad7699:
+  - id: ad7699_hub
+    cs_pin: ${cs_pin}
+
+sensor:
+  - platform: ad7699
+    id: ad7699_voltage_ch0
+    ad7699_id: ad7699_hub
+    type: adc
+    channel: IN0
+    input_config: UNIPOLAR_GND
+    name: "AD7699 Channel 0"
+    update_interval: 1s
+
+  - platform: ad7699
+    id: ad7699_voltage_ch1
+    ad7699_id: ad7699_hub
+    type: adc
+    channel: IN1
+    name: "AD7699 Channel 1"
+    update_interval: 1s
+
+  - platform: ad7699
+    id: ad7699_temperature
+    ad7699_id: ad7699_hub
+    type: temperature
+    name: "AD7699 Temperature"
+    update_interval: 5s
