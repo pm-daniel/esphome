@@ -2,6 +2,7 @@ import esphome.codegen as cg
 from esphome.components import sensor, voltage_sampler
 import esphome.config_validation as cv
 from esphome.const import (
+    CONF_CHANNEL,
     CONF_TYPE,
     DEVICE_CLASS_TEMPERATURE,
     DEVICE_CLASS_VOLTAGE,
@@ -14,6 +15,8 @@ from .. import AD7699, CONF_AD7699_ID, ad7699_ns
 
 AUTO_LOAD = ["voltage_sampler"]
 DEPENDENCIES = ["ad7699"]
+
+CONF_INPUT_CONFIG = "input_config"
 
 AD7699Multiplexer = ad7699_ns.enum("AD7699Multiplexer")
 CHANNEL_OPTIONS = {
@@ -59,8 +62,8 @@ CONFIG_SCHEMA = cv.typed_schema(
         .extend(
             {
                 cv.GenerateID(CONF_AD7699_ID): cv.use_id(AD7699),
-                cv.Required("channel"): cv.enum(CHANNEL_OPTIONS, upper=True),
-                cv.Optional("input_config", default="UNIPOLAR_GND"): cv.enum(
+                cv.Required(CONF_CHANNEL): cv.enum(CHANNEL_OPTIONS, upper=True),
+                cv.Optional(CONF_INPUT_CONFIG, default="UNIPOLAR_GND"): cv.enum(
                     INPUT_CONFIG_OPTIONS, upper=True, space="_"
                 ),
             }
@@ -90,7 +93,7 @@ async def to_code(config):
     await cg.register_parented(var, config[CONF_AD7699_ID])
 
     if config[CONF_TYPE] == TYPE_ADC:
-        cg.add(var.set_channel(config["channel"]))
-        cg.add(var.set_input_config(config["input_config"]))
+        cg.add(var.set_channel(config[CONF_CHANNEL]))
+        cg.add(var.set_input_config(config[CONF_INPUT_CONFIG]))
     elif config[CONF_TYPE] == TYPE_TEMPERATURE:
         cg.add(var.set_temperature_mode(True))

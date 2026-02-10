@@ -1,13 +1,16 @@
 import esphome.codegen as cg
 from esphome.components import spi
 import esphome.config_validation as cv
-from esphome.const import CONF_ID
+from esphome.const import CONF_ID, CONF_REFERENCE_VOLTAGE
 
-CODEOWNERS = ["@yourusername"]
+CODEOWNERS = ["@piotrdaniel94"]
 DEPENDENCIES = ["spi"]
 MULTI_CONF = True
 
 CONF_AD7699_ID = "ad7699_id"
+CONF_BANDWIDTH = "bandwidth"
+CONF_REFERENCE_MODE = "reference_mode"
+CONF_CONFIG_READBACK = "config_readback"
 
 ad7699_ns = cg.esphome_ns.namespace("ad7699")
 AD7699 = ad7699_ns.class_("AD7699", cg.Component, spi.SPIDevice)
@@ -31,16 +34,14 @@ CONFIG_SCHEMA = (
     cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(AD7699),
-            cv.Optional("reference_voltage", default=5.0): cv.float_range(
-                min=0.5, max=5.5
-            ),
-            cv.Optional("bandwidth", default="FULL"): cv.enum(
+            cv.Optional(CONF_REFERENCE_VOLTAGE, default="5.0V"): cv.voltage,
+            cv.Optional(CONF_BANDWIDTH, default="FULL"): cv.enum(
                 BANDWIDTH_OPTIONS, upper=True
             ),
-            cv.Optional("reference_mode", default="EXTERNAL"): cv.enum(
+            cv.Optional(CONF_REFERENCE_MODE, default="EXTERNAL"): cv.enum(
                 REFERENCE_OPTIONS, upper=True, space="_"
             ),
-            cv.Optional("config_readback", default=True): cv.boolean,
+            cv.Optional(CONF_CONFIG_READBACK, default=True): cv.boolean,
         }
     )
     .extend(cv.COMPONENT_SCHEMA)
@@ -53,7 +54,7 @@ async def to_code(config):
     await cg.register_component(var, config)
     await spi.register_spi_device(var, config)
 
-    cg.add(var.set_reference_voltage(config["reference_voltage"]))
-    cg.add(var.set_bandwidth(config["bandwidth"]))
-    cg.add(var.set_reference(config["reference_mode"]))
-    cg.add(var.set_config_readback(config["config_readback"]))
+    cg.add(var.set_reference_voltage(config[CONF_REFERENCE_VOLTAGE]))
+    cg.add(var.set_bandwidth(config[CONF_BANDWIDTH]))
+    cg.add(var.set_reference(config[CONF_REFERENCE_MODE]))
+    cg.add(var.set_config_readback(config[CONF_CONFIG_READBACK]))
